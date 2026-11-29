@@ -1216,4 +1216,274 @@
     function loadKeypadRound(roundIdx) {
       keypadRoundIdx = roundIdx;
       const len = CONFIG.keypadRounds[roundIdx];
-      document
+      document.getElementById("keypadRound").textContent =
+        `ROUND ${roundIdx + 1} OF ${CONFIG.keypadRounds.length}`;
+      keypadSeq = Array.from({ length: len }, () => Math.floor(Math.random() * 4));
+      playKeypadSequence();
+    }
+
+    function startKeypadGame() {
+      loadKeypadRound(0);
+    }
+
+    document.getElementById("keypadReplayBtn").addEventListener("click", () => {
+      if (!keypadLocked) playKeypadSequence();
+    });
+
+    document.querySelectorAll(".pad-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (keypadLocked) return;
+        const pad = parseInt(btn.dataset.pad, 10);
+        flashPad(pad, 200);
+        haptic(20);
+
+        if (pad === keypadSeq[keypadInputIdx]) {
+          keypadInputIdx++;
+          if (keypadInputIdx === keypadSeq.length) {
+            keypadLocked = true;
+            if (keypadRoundIdx + 1 < CONFIG.keypadRounds.length) {
+              document.getElementById("keypadStatus").textContent = "ROUND CLEARED!";
+              playTone(880, 0.2, "triangle", 0.08);
+              setTimeout(() => loadKeypadRound(keypadRoundIdx + 1), 850);
+            } else {
+              document.getElementById("keypadStatus").textContent = "KEYPAD CRACKED!";
+              playSuccessChord();
+              haptic([50, 40, 80]);
+              setTimeout(() => {
+                transitionWithLoading("OPENING VAULT CLEARANCE", 2100, () => {
+                  showScreen("screen-quiz", "STAGE 3 // VAULT", 80);
+                  loadQuestion(0);
+                });
+              }, 600);
+            }
+          }
+        } else {
+          keypadLocked = true;
+          document.getElementById("keypadStatus").textContent = "WRONG PAD — REPLAYING...";
+          addWantedStar();
+          setTimeout(playKeypadSequence, 1100);
+        }
+      });
+    });
+
+    // ---------- SCREEN 5: SECURITY VERIFICATION ----------
+    let qIndex = 0;
+
+    function loadQuestion(idx) {
+      qIndex = idx;
+      const q = CONFIG.questions[qIndex];
+      document.getElementById("qCounter").textContent = `CHECK ${qIndex + 1} OF ${CONFIG.questions.length}`;
+      document.getElementById("qPrompt").textContent = q.prompt;
+      document.getElementById("qInput").value = "";
+      document.getElementById("qError").textContent = "";
+      const hintEl = document.getElementById("qHintText");
+      hintEl.textContent = q.hint;
+      hintEl.style.display = "none";
+      document.getElementById("qInput").focus();
+    }
+
+    document.getElementById("qHintBtn").addEventListener("click", () => {
+      const el = document.getElementById("qHintText");
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    });
+
+    function submitAnswer() {
+      const input = document.getElementById("qInput").value.trim().toLowerCase();
+      const accepted = CONFIG.questions[qIndex].answers.map(a => a.toLowerCase());
+      const err = document.getElementById("qError");
+
+      if (accepted.includes(input)) {
+        playTone(740, 0.14, "triangle", 0.08);
+        haptic(30);
+        if (qIndex + 1 < CONFIG.questions.length) {
+          loadQuestion(qIndex + 1);
+        } else {
+          playSuccessChord();
+          haptic([100, 60, 100, 60, 220]);
+          transitionWithLoading("DECRYPTING STASH LOCATION", 2300, () => {
+            initRevealScreen();
+            showScreen("screen-reveal", "STASH UNLOCKED", 100);
+          });
+        }
+      } else {
+        err.textContent = "INCORRECT — TRY AGAIN OR USE A HINT";
+        addWantedStar();
+      }
+    }
+
+    document.getElementById("qSubmitBtn").addEventListener("click", submitAnswer);
+    document.getElementById("qInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") submitAnswer();
+    });
+
+    // ---------- SCREEN 6: REVEAL, SCRATCH PHOTO & RADAR ----------
+    let radarStarted = false;
+
+    function initRevealScreen() {
+      document.getElementById("revealLocation").textContent = CONFIG.reveal.location;
+      document.getElementById("revealClue").textContent = CONFIG.reveal.clue;
+      document.getElementById("revealFooter").textContent = CONFIG.reveal.footer;
+
+      // Setup photo or fallback
+      const img = document.getElementById("stashImg");
+      const fallback = document.getElementById("scratchFallback");
+      if (CONFIG.reveal.photoUrl) {
+        img.src = CONFIG.reveal.photoUrl;
+        img.onerror = () => {
+          img.style.display = "none";
+          fallback.style.display = "flex";
+        };
+      } else {
+        img.style.display = "none";
+        fallback.style.display = "flex";
+      }
+
+      setupScratchCanvas();
+      if (!radarStarted) {
+        radarStarted = true;
+        startRadar();
+      }
+    }
+
+    function setupScratchCanvas() {
+      const box = document.getElementById("scratchBox");
+      const canvas = document.getElementById("scratchCanvas");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = box.clientWidth || 380;
+      canvas.height = box.clientHeight || 185;
+
+      // Fill encrypted cover layer
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#1c0f38");
+      grad.addColorStop(1, "#0b0618");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Pixel grid pattern
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.16)";
+      for (let x = 0; x < canvas.width; x += 18) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 18) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      ctx.fillStyle = "#ff2a85";
+      ctx.font = "bold 18px 'Bebas Neue', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ENCRYPTED STASH PHOTO", canvas.width / 2, canvas.height / 2 - 6);
+      ctx.fillStyle = "#00f0ff";
+      ctx.font = "12px 'JetBrains Mono', monospace";
+      ctx.fillText("RUB TO DECRYPT", canvas.width / 2, canvas.height / 2 + 16);
+
+      let scratching = false;
+
+      function scratchAt(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (canvas.width / rect.width);
+        const y = (clientY - rect.top) * (canvas.height / rect.height);
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.addEventListener("pointerdown", e => {
+        scratching = true;
+        scratchAt(e.clientX, e.clientY);
+      });
+      canvas.addEventListener("pointermove", e => {
+        if (!scratching) return;
+        scratchAt(e.clientX, e.clientY);
+      });
+      window.addEventListener("pointerup", () => { scratching = false; });
+
+      document.getElementById("decryptPhotoBtn").addEventListener("click", () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        playTone(820, 0.16, "triangle", 0.07);
+      });
+    }
+
+    function startRadar() {
+      const canvas = document.getElementById("radar");
+      const ctx = canvas.getContext("2d");
+      let angle = 0;
+
+      function drawRadar() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const r = w / 2 - 4;
+        ctx.clearRect(0, 0, w, h);
+
+        // Rings
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.35)";
+        ctx.lineWidth = 2;
+        [r, r * 0.65, r * 0.32].forEach(rad => {
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Sweep wedge
+        ctx.fillStyle = "rgba(0, 240, 255, 0.25)";
+        ctx.beginPath();
+        ctx.moveTo(w / 2, h / 2);
+        ctx.arc(w / 2, h / 2, r, angle, angle + 0.55);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pulsing stash blip
+        const pulse = 4 + Math.sin(angle * 3) * 2;
+        ctx.fillStyle = "#ff2a85";
+        ctx.beginPath();
+        ctx.arc(w * 0.68, h * 0.36, pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        angle += 0.045;
+        requestAnimationFrame(drawRadar);
+      }
+      drawRadar();
+
+      // Progressive radar hints every 15s
+      const list = document.getElementById("radarHints");
+      const timerEl = document.getElementById("radarTimer");
+      let hintIdx = 0;
+      let secsLeft = 15;
+
+      function pushHint() {
+        if (hintIdx >= CONFIG.reveal.radarHints.length) return;
+        const li = document.createElement("li");
+        li.textContent = CONFIG.reveal.radarHints[hintIdx];
+        list.appendChild(li);
+        hintIdx++;
+        playTone(920, 0.1, "sine", 0.05);
+      }
+
+      pushHint(); // Show first ping immediately
+
+      const interval = setInterval(() => {
+        if (hintIdx >= CONFIG.reveal.radarHints.length) {
+          timerEl.textContent = "ALL RADAR PINGS RECEIVED";
+          clearInterval(interval);
+          return;
+        }
+        secsLeft--;
+        if (secsLeft <= 0) {
+          pushHint();
+          secsLeft = 15;
+        }
+        timerEl.textContent = hintIdx >= CONFIG.reveal.radarHints.length
+          ? "ALL RADAR PINGS RECEIVED"
+          : `NEXT RADAR PING IN ${secsLeft}s`;
+      }, 1000);
+    }
+
+    document.getElementById("stashFoundBtn").addEventListener("click", () => {
+      document.getElementById("foundBanner").style.display = "block";
+      playSuccessChord();
+      haptic([80, 50, 80, 50, 200]);
+    });
+  </script>
+</body>
+</html>
