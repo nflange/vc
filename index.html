@@ -2,10 +2,708 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leonida Access</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LEONIDA // ACCESS TERMINAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #090612;
+      --bg-panel: rgba(16, 11, 29, 0.88);
+      --pink: #ff2a85;
+      --cyan: #00f0ff;
+      --gold: #ffb800;
+      --sunset: linear-gradient(135deg, #ff2a85 0%, #ff7b00 55%, #ffb800 100%);
+      --text: #f4f1fa;
+      --muted: #9b90b8;
+      --border: rgba(255, 42, 133, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(255, 42, 133, 0.25), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(0, 240, 255, 0.18), transparent 45%),
+        linear-gradient(180deg, #0b0618 0%, #140924 55%, #090612 100%);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    /* Subtle CRT scanlines */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 99;
+    }
+
+    .terminal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow:
+        0 0 40px rgba(255, 42, 133, 0.18),
+        inset 0 0 24px rgba(0, 240, 255, 0.06);
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 10px var(--pink);
+      margin-right: 6px;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .progress-track {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 15%;
+      background: var(--sunset);
+      box-shadow: 0 0 12px var(--pink);
+      transition: width 0.5s ease;
+    }
+
+    h1, h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 0.06em;
+      margin: 0 0 8px;
+      line-height: 1;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      background: var(--sunset);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      color: var(--cyan);
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 0 20px;
+    }
+
+    .alert-box {
+      background: rgba(255, 42, 133, 0.12);
+      border-left: 3px solid var(--pink);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      color: #ffd1e6;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .screen { display: none; animation: fadeIn 0.35s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    /* 16px prevents iOS Safari auto-zoom on focus */
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(8, 5, 18, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 10px;
+      color: var(--text);
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.1em;
+      color: #0b0618;
+      background: var(--sunset);
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 42, 133, 0.35);
+      transition: transform 0.12s ease, filter 0.2s;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 9px;
+      margin-top: 10px;
+    }
+
+    .error-msg {
+      min-height: 20px;
+      color: #ff5c8a;
+      font-size: 0.78rem;
+      margin: 8px 0 0;
+      text-align: center;
+    }
+
+    .hint-text {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px dashed rgba(0, 240, 255, 0.35);
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: #baf9ff;
+      text-align: center;
+    }
+
+    /* Oscilloscope Mini-Game */
+    .scope-wrap {
+      background: #06030d;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 16px;
+    }
+
+    canvas#scope {
+      width: 100%;
+      height: 150px;
+      display: block;
+    }
+
+    .match-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      margin-bottom: 6px;
+    }
+
+    .match-bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .match-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--cyan);
+      transition: width 0.08s linear, background 0.2s;
+    }
+
+    .slider-group { margin-bottom: 14px; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    /* Quiz Progress Pills */
+    .q-counter {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: var(--gold);
+      border: 1px solid rgba(255, 184, 0, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    /* Final Mission Passed Reveal */
+    .mission-banner {
+      text-align: center;
+      padding: 16px 10px;
+      border-top: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .mission-banner h1 {
+      font-size: 3.1rem;
+      margin: 0;
+      background: linear-gradient(180deg, #fff1a8 0%, #ffb800 60%, #ff7b00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 184, 0, 0.45));
+    }
+
+    .respect {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.25rem;
+      color: var(--cyan);
+      letter-spacing: 0.14em;
+      margin-top: 4px;
+    }
+
+    .stash-card {
+      background: rgba(0, 240, 255, 0.07);
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.14);
+    }
+
+    .stash-label {
+      font-size: 0.72rem;
+      color: var(--pink);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .stash-location {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--text);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .stash-clue {
+      font-size: 0.85rem;
+      color: #dcd4ef;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
 </head>
-<body style="background:#0d0d14;color:#00f0ff;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0;">
-  <h1>SIGNAL LOCKED</h1>
+<body>
+  <main class="terminal">
+    <div class="top-bar">
+      <span><span class="status-dot"></span>LEONIDA NET // VC-06</span>
+      <span id="stageLabel">AUTH REQUIRED</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- SCREEN 1: LOGIN -->
+    <section class="screen active" id="screen-login">
+      <h1>VICE CITY ACCESS</h1>
+      <p class="subtitle">Encrypted drop detected for <strong>CONOR</strong>. Authenticate with your Leonida Access Card to unlock the stash.</p>
+
+      <label for="accessId">Access ID</label>
+      <input type="text" id="accessId" autocomplete="off" autocapitalize="characters" placeholder="e.g. CONOR_VC" />
+
+      <label for="passcode">Passcode</label>
+      <input type="password" id="passcode" autocomplete="off" placeholder="Enter passcode" />
+
+      <button id="loginBtn">JACK IN</button>
+      <button class="btn-ghost" id="loginHintBtn">NEED A HINT?</button>
+      <div class="hint-text" id="loginHintText"></div>
+      <div class="error-msg" id="loginError"></div>
+    </section>
+
+    <!-- SCREEN 2: SIGNAL INTERCEPT MINI-GAME -->
+    <section class="screen" id="screen-signal">
+      <h2>SIGNAL INTERCEPT</h2>
+      <div class="alert-box">
+        <strong>WARNING:</strong> Legacy PS4 hardware detected. GTA VI requires a Next-Gen Upgrade. Align the cyan wave with the pink Vice City broadcast to trace the stash.
+      </div>
+
+      <div class="scope-wrap">
+        <canvas id="scope"></canvas>
+      </div>
+
+      <div class="match-row">
+        <span>SIGNAL LOCK</span>
+        <span id="matchPct" style="color: var(--cyan); font-weight: 700;">0%</span>
+      </div>
+      <div class="match-bar">
+        <div class="match-fill" id="matchFill"></div>
+      </div>
+
+      <div class="slider-group">
+        <label for="freqSlider">Frequency</label>
+        <input type="range" id="freqSlider" min="1.0" max="6.0" step="0.05" value="1.6" />
+      </div>
+
+      <div class="slider-group">
+        <label for="phaseSlider">Phase Shift</label>
+        <input type="range" id="phaseSlider" min="0" max="6.28" step="0.05" value="0.4" />
+      </div>
+
+      <p class="subtitle" style="text-align:center; margin: 4px 0 0;" id="lockStatus">
+        Hold 92%+ alignment to lock coordinates...
+      </p>
+    </section>
+
+    <!-- SCREEN 3: SECURITY VERIFICATION -->
+    <section class="screen" id="screen-quiz">
+      <h2>VAULT CLEARANCE</h2>
+      <p class="subtitle">Final security check before releasing stash coordinates.</p>
+      <span class="q-counter" id="qCounter">CHECK 1 OF 3</span>
+
+      <p id="qPrompt" style="font-size: 0.95rem; line-height: 1.5; margin: 0 0 14px;"></p>
+
+      <input type="text" id="qInput" autocomplete="off" placeholder="Type your answer..." />
+      <button id="qSubmitBtn">VERIFY</button>
+      <button class="btn-ghost" id="qHintBtn">SHOW HINT</button>
+      <div class="hint-text" id="qHintText"></div>
+      <div class="error-msg" id="qError"></div>
+    </section>
+
+    <!-- SCREEN 4: MISSION PASSED / STASH REVEAL -->
+    <section class="screen" id="screen-reveal">
+      <div class="mission-banner">
+        <h1>MISSION PASSED</h1>
+        <div class="respect">NEXT-GEN UPGRADE UNLOCKED</div>
+      </div>
+
+      <div class="stash-card">
+        <div class="stash-label">STASH COORDINATES CONFIRMED</div>
+        <div class="stash-location" id="revealLocation"></div>
+        <p class="stash-clue" id="revealClue"></p>
+      </div>
+
+      <p class="footer-note" id="revealFooter"></p>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // CUSTOMIZE EVERYTHING HERE BEFORE PUSHING TO GITHUB PAGES
+    // =========================================================
+    const CONFIG = {
+      // Stage 1: Login (case-insensitive)
+      accessId: "CONOR_VC",      // Print this exact ID on the 3D-printed card
+      passcode: "LEONIDA26",     // Swap for a birthday, inside joke, or code on the card
+      loginHint: "Check the card or think of the state Vice City is in + 26.",
+
+      // Stage 2: Signal mini-game target values (freq: 1.0-6.0, phase: 0-6.28)
+      targetFreq: 3.85,
+      targetPhase: 2.35,
+
+      // Stage 3: Security questions (add/remove as many as you want; answers are case-insensitive)
+      questions: [
+        {
+          prompt: "Question 1: Which fictional US state is Vice City located in?",
+          answers: ["leonida", "state of leonida"],
+          hint: "Starts with an L — featured all over the GTA 6 trailers."
+        },
+        {
+          prompt: "Question 2: Replace this with a personal question about Conor (e.g. his favorite band or guitar).",
+          answers: ["beatles", "the beatles"],
+          hint: "Replace this hint to match your question."
+        },
+        {
+          prompt: "Question 3: Replace this with a family inside joke or Christmas clue.",
+          answers: ["ps5", "playstation 5"],
+          hint: "The console you actually need to play what's in the box."
+        }
+      ],
+
+      // Stage 4: Final PS5 hiding spot reveal
+      reveal: {
+        location: "CHECK THE HOT PRESS / ATTIC / BOOT OF THE CAR",
+        clue: "Head to the hiding spot to collect your PS5. Merry Christmas, Conor — welcome back to Vice City.",
+        footer: "ONLY IN LEONIDA // MERRY CHRISTMAS 2026"
+      }
+    };
+    // =========================================================
+
+    // Lightweight Web Audio synth (no external audio files required)
+    let audioCtx;
+    function playTone(freq, duration = 0.12, type = "sine", vol = 0.08) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function playSuccessChord() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.35, "triangle", 0.09), i * 85);
+      });
+    }
+
+    function showScreen(id, label, progressPct) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.getElementById("stageLabel").textContent = label;
+      document.getElementById("progressFill").style.width = progressPct + "%";
+    }
+
+    // ---------- SCREEN 1: LOGIN ----------
+    document.getElementById("loginHintText").textContent = CONFIG.loginHint;
+    document.getElementById("loginHintBtn").addEventListener("click", () => {
+      const el = document.getElementById("loginHintText");
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    });
+
+    function attemptLogin() {
+      const id = document.getElementById("accessId").value.trim().toUpperCase();
+      const pw = document.getElementById("passcode").value.trim().toUpperCase();
+      const err = document.getElementById("loginError");
+
+      if (id === CONFIG.accessId.toUpperCase() && pw === CONFIG.passcode.toUpperCase()) {
+        err.textContent = "";
+        playSuccessChord();
+        showScreen("screen-signal", "STAGE 1 // SIGNAL", 40);
+        startScope();
+      } else {
+        playTone(160, 0.22, "sawtooth", 0.07);
+        err.textContent = "ACCESS DENIED — CHECK ID & PASSCODE";
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", attemptLogin);
+    document.getElementById("passcode").addEventListener("keydown", e => {
+      if (e.key === "Enter") attemptLogin();
+    });
+
+    // ---------- SCREEN 2: SIGNAL INTERCEPT ----------
+    let scopeRunning = false;
+    let lockHoldMs = 0;
+
+    function startScope() {
+      if (scopeRunning) return;
+      scopeRunning = true;
+
+      const canvas = document.getElementById("scope");
+      const ctx = canvas.getContext("2d");
+      const freqSlider = document.getElementById("freqSlider");
+      const phaseSlider = document.getElementById("phaseSlider");
+      const matchPctEl = document.getElementById("matchPct");
+      const matchFill = document.getElementById("matchFill");
+      const lockStatus = document.getElementById("lockStatus");
+
+      let lastTime = performance.now();
+      let scroll = 0;
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = canvas.clientWidth * dpr;
+        canvas.height = canvas.clientHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function drawWave(freq, phase, color, lineWidth, glow) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.shadowBlur = glow;
+        ctx.shadowColor = color;
+        for (let x = 0; x <= w; x += 2) {
+          const t = (x / w) * Math.PI * 2;
+          const y = h / 2 + Math.sin(t * freq + phase + scroll) * (h * 0.34);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function frame(now) {
+        if (!scopeRunning) return;
+        const dt = now - lastTime;
+        lastTime = now;
+        scroll += dt * 0.0022;
+
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle grid
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+
+        const userFreq = parseFloat(freqSlider.value);
+        const userPhase = parseFloat(phaseSlider.value);
+
+        drawWave(CONFIG.targetFreq, CONFIG.targetPhase, "#ff2a85", 2.5, 10);
+        drawWave(userFreq, userPhase, "#00f0ff", 2.5, 10);
+
+        // Calculate alignment score
+        const fDiff = Math.abs(userFreq - CONFIG.targetFreq) / 5.0;
+        const rawPDiff = Math.abs(userPhase - CONFIG.targetPhase);
+        const pDiff = Math.min(rawPDiff, 6.28 - rawPDiff) / 3.14;
+        const match = Math.max(0, Math.min(100, Math.round((1 - (fDiff * 1.35 + pDiff * 0.85)) * 100)));
+
+        matchPctEl.textContent = match + "%";
+        matchFill.style.width = match + "%";
+
+        if (match >= 92) {
+          matchFill.style.background = "#ffb800";
+          lockHoldMs += dt;
+          lockStatus.textContent = "LOCKING SIGNAL... HOLD STEADY!";
+          lockStatus.style.color = "#ffb800";
+          if (lockHoldMs >= 850) {
+            scopeRunning = false;
+            playSuccessChord();
+            showScreen("screen-quiz", "STAGE 2 // VAULT", 72);
+            loadQuestion(0);
+            return;
+          }
+        } else {
+          matchFill.style.background = "#00f0ff";
+          lockHoldMs = Math.max(0, lockHoldMs - dt * 1.5);
+          lockStatus.textContent = "Hold 92%+ alignment to lock coordinates...";
+          lockStatus.style.color = "#9b90b8";
+        }
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // ---------- SCREEN 3: SECURITY VERIFICATION ----------
+    let qIndex = 0;
+
+    function loadQuestion(idx) {
+      qIndex = idx;
+      const q = CONFIG.questions[qIndex];
+      document.getElementById("qCounter").textContent = `CHECK ${qIndex + 1} OF ${CONFIG.questions.length}`;
+      document.getElementById("qPrompt").textContent = q.prompt;
+      document.getElementById("qInput").value = "";
+      document.getElementById("qError").textContent = "";
+      const hintEl = document.getElementById("qHintText");
+      hintEl.textContent = q.hint;
+      hintEl.style.display = "none";
+      document.getElementById("qInput").focus();
+    }
+
+    document.getElementById("qHintBtn").addEventListener("click", () => {
+      const el = document.getElementById("qHintText");
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    });
+
+    function submitAnswer() {
+      const input = document.getElementById("qInput").value.trim().toLowerCase();
+      const accepted = CONFIG.questions[qIndex].answers.map(a => a.toLowerCase());
+      const err = document.getElementById("qError");
+
+      if (accepted.includes(input)) {
+        playTone(740, 0.14, "triangle", 0.08);
+        if (qIndex + 1 < CONFIG.questions.length) {
+          loadQuestion(qIndex + 1);
+        } else {
+          playSuccessChord();
+          document.getElementById("revealLocation").textContent = CONFIG.reveal.location;
+          document.getElementById("revealClue").textContent = CONFIG.reveal.clue;
+          document.getElementById("revealFooter").textContent = CONFIG.reveal.footer;
+          showScreen("screen-reveal", "STASH UNLOCKED", 100);
+        }
+      } else {
+        playTone(160, 0.22, "sawtooth", 0.07);
+        err.textContent = "INCORRECT — TRY AGAIN OR USE A HINT";
+      }
+    }
+
+    document.getElementById("qSubmitBtn").addEventListener("click", submitAnswer);
+    document.getElementById("qInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") submitAnswer();
+    });
+  </script>
 </body>
 </html>
