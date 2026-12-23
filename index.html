@@ -913,7 +913,7 @@
     let audioCtx;
     function getAudio() {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (audioCtx.state !== "running") audioCtx.resume(); // iOS also reports "interrupted"
       return audioCtx;
     }
 
@@ -948,7 +948,18 @@
     const radio = new Audio("theme.mp3");
     radio.loop = true;
     radio.preload = "auto";
-    radio.volume = 0.6; // leaves room for the sound effects (iOS ignores this)
+
+    // Level leaves room for the sound effects, and drops further for the keypad beeps.
+    // It goes through a gain node because iPhones ignore audio.volume.
+    const MUSIC_LEVEL = 0.6, DUCKED_LEVEL = 0.12;
+    let musicLevel = MUSIC_LEVEL;
+    let musicGain = null;
+
+    function setMusicLevel(level) {
+      musicLevel = level;
+      if (musicGain) musicGain.gain.setTargetAtTime(level, audioCtx.currentTime, 0.15);
+      else radio.volume = level;
+    }
 
     const radioBtn = document.getElementById("radioBtn");
     const radioLabel = document.getElementById("radioLabel");
@@ -964,10 +975,30 @@
     }
 
     function startRadio() {
-      getAudio(); // unlocks the sound effects while we still have the tap
+      const ctx = getAudio(); // unlocks the sound effects while we still have the tap
+      // Browsers silence file:// media routed through Web Audio, so only route when served
+      if (!musicGain && location.protocol !== "file:") {
+        musicGain = ctx.createGain();
+        musicGain.gain.value = musicLevel;
+        ctx.createMediaElementSource(radio).connect(musicGain).connect(ctx.destination);
+        radio.volume = 1;
+      }
       showRadioState(true);
       radio.play().catch(() => showRadioState(false));
     }
+
+    // Pause when the phone locks or the app is switched, and pick up again on return
+    let pausedByHiding = false;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        pausedByHiding = !radio.paused;
+        radio.pause();
+      } else if (pausedByHiding) {
+        pausedByHiding = false;
+        startRadio();
+      }
+    });
+    setMusicLevel(MUSIC_LEVEL);
 
     // The radio is on by default, but browsers only allow sound after the
     // visitor interacts, so the first tap or key press starts it.
@@ -991,6 +1022,7 @@
     document.getElementById("startOverlay").addEventListener("click", e => {
       e.currentTarget.classList.remove("show");
       document.body.classList.remove("intro");
+      resumeProgress();
     });
 
     // ---------- WANTED LEVEL & BUSTED ----------
@@ -1033,6 +1065,41 @@
       }, 2300);
     }
 
+    // ---------- SAVED PROGRESS ----------
+    // Survives a refresh or a dropped tab. Open the page with ?reset to start over.
+    const SAVE_KEY = "leonida-progress";
+
+    function saveProgress(screen, step = 0) {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ screen, step })); } catch (_) {}
+    }
+
+    function loadProgress() {
+      try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (_) { return null; }
+    }
+
+    if (new URLSearchParams(location.search).has("reset")) {
+      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+      history.replaceState(null, "", location.pathname); // so a later refresh keeps progress
+    }
+
+    function resumeProgress() {
+      const saved = loadProgress();
+      if (!saved) return;
+      const step = list => Math.min(Math.max(saved.step | 0, 0), list.length - 1);
+      const stages = {
+        "screen-boot":   ["DIAGNOSTIC", 22, () => runBootDiagnostic()],
+        "screen-signal": ["STAGE 1 // SIGNAL", 42, () => startScope()],
+        "screen-keypad": ["STAGE 2 // KEYPAD", 62, () => loadKeypadRound(step(CONFIG.keypadRounds))],
+        "screen-quiz":   ["STAGE 3 // VAULT", 80, () => loadQuestion(step(CONFIG.questions))],
+        "screen-reveal": ["STASH UNLOCKED", 100, () => initRevealScreen()]
+      };
+      const stage = stages[saved.screen];
+      if (!stage) return;
+      const [label, pct, start] = stage;
+      showScreen(saved.screen, label, pct);
+      start();
+    }
+
     // ---------- SCREEN TRANSITIONS + GTA LOADING ----------
     let tipCursor = 0;
 
@@ -1045,6 +1112,8 @@
 
     function showScreen(id, label, progressPct) {
       document.body.dataset.screen = id;
+      saveProgress(id);
+      setMusicLevel(id === "screen-keypad" ? DUCKED_LEVEL : MUSIC_LEVEL);
       if (document.activeElement) document.activeElement.blur();
       window.scrollTo(0, 0);
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -1312,6 +1381,7 @@
 
     function loadKeypadRound(roundIdx) {
       keypadRoundIdx = roundIdx;
+      saveProgress("screen-keypad", roundIdx);
       const len = CONFIG.keypadRounds[roundIdx];
       document.getElementById("keypadRound").textContent =
         `ROUND ${roundIdx + 1} OF ${CONFIG.keypadRounds.length}`;
@@ -1368,6 +1438,7 @@
 
     function loadQuestion(idx) {
       qIndex = idx;
+      saveProgress("screen-quiz", idx);
       const q = CONFIG.questions[qIndex];
       document.getElementById("qCounter").textContent = `CHECK ${qIndex + 1} OF ${CONFIG.questions.length}`;
       document.getElementById("qPrompt").textContent = q.prompt;
