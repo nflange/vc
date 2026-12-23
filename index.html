@@ -2,541 +2,563 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#1a0b35" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>LEONIDA // ACCESS TERMINAL</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a0b35'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23ff2a85'/%3E%3Cpath d='M5 18h22v2H5zm0 4h22v3H5z' fill='%231a0b35'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Yellowtail&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #090612;
-      --bg-panel: rgba(16, 11, 29, 0.9);
       --pink: #ff2a85;
       --cyan: #00f0ff;
-      --gold: #ffb800;
+      --gold: #ffc21a;
       --red: #ff3b5c;
       --green: #00ff9d;
-      --sunset: linear-gradient(135deg, #ff2a85 0%, #ff7b00 55%, #ffb800 100%);
-      --text: #f4f1fa;
-      --muted: #9b90b8;
-      --border: rgba(255, 42, 133, 0.38);
+      --ink: #0b0618;
+      --sunset: linear-gradient(100deg, #ff2a85 0%, #ff6a3d 52%, #ffc21a 100%);
+      --text: #f6f2ff;
+      --muted: #beb3da;
+      --glass: rgba(19, 10, 38, 0.76);
+      --line: rgba(255, 255, 255, 0.12);
+      --display: 'Bebas Neue', Impact, sans-serif;
+      --script: 'Yellowtail', cursive;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: #0b0618; -webkit-text-size-adjust: 100%; }
 
     body {
       margin: 0;
       min-height: 100dvh;
-      background:
-        radial-gradient(circle at 80% 10%, rgba(255, 42, 133, 0.26), transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(0, 240, 255, 0.18), transparent 45%),
-        linear-gradient(180deg, #0b0618 0%, #140924 55%, #090612 100%);
       color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 14px;
+      font-family: var(--mono);
       overflow-x: hidden;
     }
 
-    /* Subtle CRT scanlines */
-    body::after {
-      content: "";
+    /* ---------- Backdrop: original synthwave skyline ---------- */
+    .scene {
       position: fixed;
-      inset: 0;
+      top: 0; left: 0; right: 0;
+      height: 100lvh;
+      z-index: 0;
+      overflow: hidden;
       pointer-events: none;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.14) 0px,
-        rgba(0, 0, 0, 0.14) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-      z-index: 90;
+      background: linear-gradient(180deg, #0b0621 0%, #2a0f52 30%, #7a1c6b 50%, #e2467a 61%, #12082a 61.2%, #0b0618 100%);
     }
+    .stars {
+      position: absolute;
+      inset: 0 0 55% 0;
+      background:
+        radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+        radial-gradient(1px 1px at 90px 80px, #cfe9ff, transparent),
+        radial-gradient(1.5px 1.5px at 150px 20px, #fff, transparent),
+        radial-gradient(1px 1px at 120px 130px, #ffd9ee, transparent);
+      background-size: 180px 160px;
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { from { opacity: 0.45; } to { opacity: 0.95; } }
+    .sun {
+      position: absolute;
+      left: 50%;
+      top: 61%;
+      width: min(78vw, 360px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -72%);
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffe66b 0%, #ff9a2e 38%, #ff2a85 72%);
+      box-shadow: 0 0 80px rgba(255, 80, 140, 0.55);
+      -webkit-mask-image: linear-gradient(#000 0 46%, transparent 46% 47.5%, #000 47.5% 54%, transparent 54% 56.5%, #000 56.5% 61%, transparent 61% 64.5%, #000 64.5% 67.5%, transparent 67.5% 100%);
+              mask-image: linear-gradient(#000 0 46%, transparent 46% 47.5%, #000 47.5% 54%, transparent 54% 56.5%, #000 56.5% 61%, transparent 61% 64.5%, #000 64.5% 67.5%, transparent 67.5% 100%);
+    }
+    .skyline { position: absolute; left: 0; width: 100%; top: calc(61% - 118px); height: 120px; }
+    .floor {
+      position: absolute;
+      top: 61%; left: -60%; right: -60%; bottom: 0;
+      perspective: 260px;
+      overflow: hidden;
+    }
+    .floor::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: -100%; bottom: -40%;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 42, 133, 0.55) 0 1.5px, transparent 1.5px 56px),
+        repeating-linear-gradient(180deg, rgba(0, 240, 255, 0.42) 0 1.5px, transparent 1.5px 56px);
+      transform-origin: 50% 71%;
+      transform: rotateX(68deg);
+      animation: drive 1.4s linear infinite;
+    }
+    .floor::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #12082a 0%, transparent 35%, rgba(11, 6, 24, 0.75) 100%);
+    }
+    @keyframes drive { to { background-position: 0 56px; } }
+    .shade {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 5, 22, 0);
+      transition: background 0.6s;
+    }
+    body:not([data-screen="screen-login"]) .shade { background: rgba(9, 5, 22, 0.82); }
 
-    .terminal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 18px;
-      box-shadow:
-        0 0 42px rgba(255, 42, 133, 0.2),
-        inset 0 0 24px rgba(0, 240, 255, 0.06);
-      backdrop-filter: blur(12px);
+    /* ---------- App shell ---------- */
+    .app {
       position: relative;
       z-index: 2;
-    }
-
-    /* Header: Status, Wanted Stars, Radio */
-    .hud-row {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      flex-direction: column;
+      padding:
+        calc(env(safe-area-inset-top) + 10px)
+        calc(env(safe-area-inset-right) + 14px)
+        calc(env(safe-area-inset-bottom) + 18px)
+        calc(env(safe-area-inset-left) + 14px);
     }
 
-    .wanted-stars {
-      display: flex;
-      gap: 4px;
-      font-size: 1.05rem;
-      letter-spacing: 0.02em;
+    .hud {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 10px 12px 12px;
+      margin-bottom: 14px;
     }
-
-    .star {
-      color: rgba(255, 255, 255, 0.16);
-      transition: color 0.2s, text-shadow 0.2s, transform 0.2s;
-    }
-
+    .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .wanted-stars { display: flex; gap: 2px; font-size: 1.35rem; line-height: 1; }
+    .star { color: rgba(255, 255, 255, 0.18); }
     .star.active {
       color: var(--gold);
-      text-shadow: 0 0 10px var(--gold);
-      animation: starBlink 0.9s infinite alternate;
+      animation: starPop 0.35s ease, starBlink 0.9s 0.35s infinite alternate;
     }
-
+    @keyframes starPop { 50% { transform: scale(1.6) rotate(20deg); } }
     @keyframes starBlink {
       from { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
       to   { color: var(--red);  text-shadow: 0 0 12px var(--red); }
-    }
-
-    .radio-btn {
-      width: auto;
-      padding: 5px 10px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
-      border-radius: 999px;
-      background: rgba(0, 240, 255, 0.08);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.4);
-      box-shadow: none;
-      cursor: pointer;
-    }
-
-    .radio-btn.playing {
-      background: rgba(255, 42, 133, 0.22);
-      color: #fff;
-      border-color: var(--pink);
-      box-shadow: 0 0 12px rgba(255, 42, 133, 0.45);
     }
 
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
-      letter-spacing: 0.11em;
+      gap: 8px;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
       color: var(--cyan);
-      margin-bottom: 10px;
       text-transform: uppercase;
+      margin: 10px 2px 8px;
     }
-
+    #stageLabel { color: var(--gold); font-weight: 700; text-align: right; }
     .status-dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 7px; height: 7px;
       border-radius: 50%;
-      background: var(--pink);
-      box-shadow: 0 0 10px var(--pink);
-      margin-right: 6px;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      margin-right: 7px;
       animation: pulse 1.6s infinite;
     }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
+    @keyframes pulse { 50% { opacity: 0.35; } }
 
     .progress-track {
-      height: 4px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.08);
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 18px;
     }
-
     .progress-fill {
       height: 100%;
       width: 12%;
+      border-radius: inherit;
       background: var(--sunset);
       box-shadow: 0 0 12px var(--pink);
-      transition: width 0.5s ease;
+      transition: width 0.7s cubic-bezier(.2, .8, .2, 1);
     }
 
-    /* VCPD Dispatch Banner */
-    .dispatch-toast {
-      display: none;
-      background: rgba(255, 59, 92, 0.14);
-      border: 1px solid rgba(255, 59, 92, 0.55);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 14px;
-      font-size: 0.72rem;
-      color: #ffd3dc;
-      line-height: 1.4;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .dispatch-toast strong { color: var(--red); }
-
-    h1, h2 {
-      font-family: 'Bebas Neue', sans-serif;
-      letter-spacing: 0.06em;
-      margin: 0 0 8px;
-      line-height: 1;
-    }
-
-    h1 {
-      font-size: 2.45rem;
+    /* ---------- Buttons & inputs ---------- */
+    button {
+      position: relative;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 14px;
+      font-family: var(--display);
+      font-size: 1.45rem;
+      letter-spacing: 0.12em;
+      color: var(--ink);
       background: var(--sunset);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #8d1650, 0 10px 28px rgba(255, 42, 133, 0.4);
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.2s, opacity 0.2s;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
+    button:active { transform: translateY(4px); box-shadow: 0 1px 0 #8d1650, 0 4px 14px rgba(255, 42, 133, 0.4); }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-    h2 {
-      font-size: 1.85rem;
-      color: var(--cyan);
-    }
-
-    .subtitle {
-      font-size: 0.8rem;
+    .btn-ghost, .btn-ghost:active {
+      min-height: 46px;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--muted);
-      line-height: 1.5;
-      margin: 0 0 16px;
+      border: 1px solid var(--line);
+      box-shadow: none;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      margin-top: 14px;
     }
+    .btn-ghost:active { background: rgba(0, 240, 255, 0.14); transform: scale(0.98); }
 
-    .alert-box {
-      background: rgba(255, 42, 133, 0.12);
-      border-left: 3px solid var(--pink);
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      color: #ffd1e6;
-      margin-bottom: 16px;
-      line-height: 1.45;
+    .radio-btn, .radio-btn:active {
+      width: auto;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 13px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: none;
     }
-
-    .screen { display: none; animation: fadeIn 0.35s ease; }
-    .screen.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
+    .radio-btn:active { transform: scale(0.95); }
+    .radio-btn.playing {
+      background: rgba(255, 42, 133, 0.24);
+      color: #fff;
+      border-color: var(--pink);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.55);
     }
+    .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+    .eq i { width: 3px; height: 6px; background: currentColor; border-radius: 2px; }
+    .eq i:nth-child(2) { height: 12px; }
+    .eq i:nth-child(3) { height: 9px; }
+    .radio-btn.playing .eq i { animation: eq 0.43s ease-in-out infinite alternate; }
+    .radio-btn.playing .eq i:nth-child(2) { animation-delay: -0.2s; }
+    .radio-btn.playing .eq i:nth-child(3) { animation-delay: -0.33s; }
+    @keyframes eq { to { height: 14px; } }
 
     label {
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.14em;
       color: var(--cyan);
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
-
-    input[type="text"],
-    input[type="password"] {
+    input[type="text"], input[type="password"] {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 16px;
-      font-family: 'JetBrains Mono', monospace;
-      background: rgba(8, 5, 18, 0.9);
-      border: 1px solid rgba(0, 240, 255, 0.3);
-      border-radius: 10px;
+      min-height: 54px;
+      padding: 12px 16px;
+      font-size: 17px;
+      font-family: var(--mono);
+      background: rgba(7, 3, 17, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      border-radius: 14px;
       color: var(--text);
       margin-bottom: 14px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-
-    input:focus {
-      border-color: var(--pink);
-      box-shadow: 0 0 14px rgba(255, 42, 133, 0.3);
-    }
-
-    button {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.3rem;
-      letter-spacing: 0.1em;
-      color: #0b0618;
-      background: var(--sunset);
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(255, 42, 133, 0.35);
-      transition: transform 0.12s ease, filter 0.2s;
-    }
-
-    button:active { transform: scale(0.98); }
-
-    .btn-ghost {
+    input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255, 42, 133, 0.25); }
+    input::placeholder { color: #6f638f; }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 76px; }
+    .pw-toggle, .pw-toggle:active {
+      position: absolute;
+      right: 5px; top: 5px;
+      width: 64px;
+      min-height: 44px;
+      padding: 0;
       background: transparent;
-      color: var(--muted);
-      border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: none;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      padding: 9px;
-      margin-top: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      transform: none;
     }
 
-    .error-msg {
-      min-height: 18px;
-      color: #ff5c8a;
-      font-size: 0.76rem;
-      margin: 8px 0 0;
-      text-align: center;
-    }
+    /* ---------- Screens & shared blocks ---------- */
+    .screen { display: none; }
+    .screen.active { display: flex; flex-direction: column; flex: 1; }
+    .screen.active > * { animation: rise 0.45s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .screen.active > :nth-child(2) { animation-delay: 0.05s; }
+    .screen.active > :nth-child(3) { animation-delay: 0.1s; }
+    .screen.active > :nth-child(4) { animation-delay: 0.15s; }
+    .screen.active > :nth-child(n+5) { animation-delay: 0.2s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes fadeIn { from { opacity: 0; } }
 
+    .panel {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+    .panel > :last-child { margin-bottom: 0; }
+
+    h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: 0.05em; margin: 0 0 8px; line-height: 0.95; }
+    h2 { font-size: 2.6rem; color: #fff; text-shadow: 0 0 6px var(--cyan), 0 0 22px rgba(0, 240, 255, 0.7); }
+    .subtitle { font-size: 0.82rem; color: var(--muted); line-height: 1.55; margin: 0 0 16px; }
+    .subtitle strong { color: #fff; }
+
+    /* ---------- Login ---------- */
+    .hero { text-align: center; margin: auto 0; padding: 8px 0 20px; }
+    .hero h1 { margin: 0; filter: drop-shadow(0 6px 14px rgba(10, 4, 30, 0.8)); }
+    .hero .script {
+      display: block;
+      font-family: var(--script);
+      font-size: clamp(3.8rem, 19vw, 5.4rem);
+      line-height: 1;
+      color: #fff;
+      transform: rotate(-6deg);
+      text-shadow: 0 0 8px var(--pink), 0 0 26px var(--pink), 0 3px 0 #a3125c;
+    }
+    .hero .block {
+      display: block;
+      font-size: clamp(3rem, 15vw, 4.2rem);
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: var(--cyan);
+      text-shadow: 0 3px 0 #06556b, 0 0 20px rgba(0, 240, 255, 0.6);
+    }
+    #screen-login .subtitle { font-size: 0.8rem; }
+
+    .error-msg { color: #ff7ba2; font-size: 0.76rem; font-weight: 700; line-height: 1.4; margin-top: 12px; text-align: center; }
+    .error-msg:empty { display: none; }
     .hint-text {
       display: none;
-      margin-top: 10px;
-      padding: 10px;
-      background: rgba(0, 240, 255, 0.08);
-      border: 1px dashed rgba(0, 240, 255, 0.35);
-      border-radius: 8px;
-      font-size: 0.75rem;
-      color: #baf9ff;
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(0, 240, 255, 0.09);
+      border: 1px dashed rgba(0, 240, 255, 0.45);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #c8fbff;
       text-align: center;
+      animation: rise 0.3s ease;
+    }
+    .shake { animation: shake 0.4s !important; }
+    @keyframes shake {
+      20%, 60% { transform: translateX(-9px); }
+      40%, 80% { transform: translateX(9px); }
     }
 
-    /* Hardware Diagnostic Terminal */
-    .boot-log {
-      background: #06030d;
-      border: 1px solid rgba(0, 240, 255, 0.32);
-      border-radius: 10px;
-      padding: 14px;
-      font-size: 0.75rem;
-      line-height: 1.65;
-      min-height: 190px;
-      color: var(--cyan);
-      margin-bottom: 14px;
-      white-space: pre-wrap;
-    }
-
+    /* ---------- Boot ---------- */
+    .terminal-window { border: 1px solid rgba(0, 240, 255, 0.32); border-radius: 16px; overflow: hidden; background: rgba(5, 2, 12, 0.93); margin-bottom: 18px; }
+    .terminal-bar { display: flex; gap: 6px; align-items: center; padding: 10px 12px; background: rgba(0, 240, 255, 0.09); font-size: 0.64rem; letter-spacing: 0.1em; color: var(--muted); }
+    .terminal-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--pink); }
+    .terminal-bar i:nth-child(2) { background: var(--gold); }
+    .terminal-bar i:nth-child(3) { background: var(--green); margin-right: 8px; }
+    .boot-log { padding: 14px; font-size: 0.76rem; line-height: 1.5; min-height: 260px; color: var(--cyan); }
+    .boot-log div { margin-bottom: 8px; padding-left: 2ch; text-indent: -2ch; animation: rise 0.25s ease; }
+    .boot-log div:last-child::after { content: " \2588"; animation: pulse 0.8s steps(1) infinite; }
     .boot-warn { color: var(--pink); font-weight: 700; }
     .boot-ok   { color: var(--green); font-weight: 700; }
 
-    /* Oscilloscope Mini-Game */
-    .scope-wrap {
-      background: #06030d;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      border-radius: 12px;
-      padding: 10px;
+    /* ---------- Signal ---------- */
+    .alert-box {
+      background: linear-gradient(90deg, rgba(255, 42, 133, 0.22), rgba(255, 42, 133, 0.06));
+      border-left: 3px solid var(--pink);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: #ffd8ea;
       margin-bottom: 14px;
+      line-height: 1.5;
     }
-
-    canvas#scope { width: 100%; height: 140px; display: block; }
-
-    .match-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      margin-bottom: 6px;
+    .scope-wrap {
+      background:
+        repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.08) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(0deg, rgba(0, 240, 255, 0.08) 0 1px, transparent 1px 28px),
+        rgba(4, 2, 11, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+    .scope-wrap.locking { border-color: var(--gold); box-shadow: 0 0 26px rgba(255, 194, 26, 0.55); }
+    canvas#scope { width: 100%; height: clamp(120px, 22dvh, 190px); display: block; }
+    .match-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.72rem; letter-spacing: 0.12em; margin-bottom: 6px; }
+    #matchPct { font-family: var(--display); font-size: 1.9rem; line-height: 1; }
+    .match-bar { position: relative; height: 12px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .match-bar::after { content: ""; position: absolute; left: 92%; top: 0; bottom: 0; width: 2px; background: #fff; }
+    .match-fill { height: 100%; width: 0%; background: var(--cyan); transition: width 0.08s linear, background 0.2s; }
+    .slider-group label { margin-bottom: 0; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0 0 6px; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #00f0ff, #ff2a85); }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -12px; border-radius: 50%; background: #fff; border: 6px solid var(--pink); box-shadow: 0 0 16px var(--pink); }
+    input[type="range"]::-moz-range-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #00f0ff, #ff2a85); }
+    input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 6px solid var(--pink); }
+    #lockStatus { text-align: center; margin: 2px 0 0; }
 
-    .match-bar {
-      height: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-
-    .match-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--cyan);
-      transition: width 0.08s linear, background 0.2s;
-    }
-
-    .slider-group { margin-bottom: 12px; }
-    input[type="range"] { width: 100%; accent-color: var(--pink); height: 28px; cursor: pointer; }
-
-    /* Heist Keypad Mini-Game */
-    .keypad-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 14px 0 16px;
-    }
-
-    .pad-btn {
-      height: 88px;
-      border-radius: 12px;
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      background: rgba(12, 8, 24, 0.9);
-      color: var(--text);
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.5rem;
-      letter-spacing: 0.12em;
-      box-shadow: none;
-      transition: transform 0.1s, background 0.12s, box-shadow 0.12s, border-color 0.12s;
-    }
-
-    .pad-btn[data-pad="0"].lit { background: var(--pink); border-color: #fff; color: #090612; box-shadow: 0 0 24px var(--pink); }
-    .pad-btn[data-pad="1"].lit { background: var(--cyan); border-color: #fff; color: #090612; box-shadow: 0 0 24px var(--cyan); }
-    .pad-btn[data-pad="2"].lit { background: var(--gold); border-color: #fff; color: #090612; box-shadow: 0 0 24px var(--gold); }
-    .pad-btn[data-pad="3"].lit { background: var(--green); border-color: #fff; color: #090612; box-shadow: 0 0 24px var(--green); }
-
-    /* Quiz Progress Pills */
+    /* ---------- Keypad ---------- */
     .q-counter {
-      display: inline-block;
-      font-size: 0.7rem;
+      align-self: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
       color: var(--gold);
-      border: 1px solid rgba(255, 184, 0, 0.4);
-      padding: 3px 9px;
+      border: 1px solid rgba(255, 194, 26, 0.45);
+      background: rgba(255, 194, 26, 0.1);
+      padding: 5px 11px;
       border-radius: 999px;
       margin-bottom: 12px;
     }
-
-    /* Final Mission Passed Reveal */
-    .mission-banner {
-      text-align: center;
-      padding: 12px 8px;
-      border-top: 2px solid var(--gold);
-      border-bottom: 2px solid var(--gold);
-      margin-bottom: 16px;
+    #keypadStatus { text-align: center; color: var(--gold); font-weight: 700; margin: 2px 0 0; }
+    .keypad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 6px; }
+    .pad-btn, .pad-btn:active {
+      --c: var(--pink);
+      min-height: 0;
+      height: clamp(100px, 19dvh, 150px);
+      border-radius: 20px;
+      border: 2px solid var(--c);
+      background: rgba(14, 8, 30, 0.9);
+      color: var(--c);
+      font-size: 1.9rem;
+      box-shadow: inset 0 0 26px color-mix(in srgb, var(--c) 30%, transparent), 0 6px 0 rgba(0, 0, 0, 0.55);
     }
+    .pad-btn[data-pad="1"] { --c: var(--cyan); }
+    .pad-btn[data-pad="2"] { --c: var(--gold); }
+    .pad-btn[data-pad="3"] { --c: var(--green); }
+    .pad-btn:active { transform: scale(0.95); }
+    .pad-btn.lit { background: var(--c); border-color: #fff; color: var(--ink); box-shadow: 0 0 36px var(--c); transform: scale(1.04); }
 
+    /* ---------- Quiz ---------- */
+    #qPrompt { font-size: 1.02rem; font-weight: 600; line-height: 1.5; margin: 4px 0 16px; }
+
+    /* ---------- Reveal ---------- */
+    .mission-banner { text-align: center; padding: 6px 0 18px; }
     .mission-banner h1 {
-      font-size: 2.9rem;
+      font-size: clamp(3rem, 14.5vw, 4.3rem);
+      white-space: nowrap;
       margin: 0;
-      background: linear-gradient(180deg, #fff1a8 0%, #ffb800 60%, #ff7b00 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 14px rgba(255, 184, 0, 0.45));
+      color: var(--gold);
+      text-shadow: 0 2px 0 #c96a00, 0 4px 0 #8a3c00, 0 0 30px rgba(255, 184, 0, 0.65);
+      animation: stamp 0.7s cubic-bezier(.2, 1.4, .4, 1) 0.1s backwards;
     }
+    @keyframes stamp { from { opacity: 0; transform: scale(2.6) rotate(-8deg); } }
+    .respect { font-family: var(--display); font-size: 1.25rem; color: var(--cyan); letter-spacing: 0.2em; }
 
-    .respect {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.15rem;
-      color: var(--cyan);
-      letter-spacing: 0.14em;
-      margin-top: 2px;
-    }
+    .stash-card { text-align: center; margin-bottom: 16px; }
+    .stash-label { font-size: 0.64rem; font-weight: 700; color: var(--pink); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
+    .stash-location { font-family: var(--display); font-size: 2.1rem; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .stash-clue { font-size: 0.8rem; color: #ddd5f2; line-height: 1.55; margin: 0; text-wrap: balance; }
 
-    .stash-card {
-      background: rgba(0, 240, 255, 0.06);
-      border: 1px solid var(--cyan);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .stash-label {
-      font-size: 0.68rem;
-      color: var(--pink);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .stash-location {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.85rem;
-      color: var(--text);
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
-
-    .stash-clue {
-      font-size: 0.8rem;
-      color: #dcd4ef;
-      line-height: 1.5;
-      margin: 0;
-    }
-
-    /* Scratch-to-Decrypt Photo */
     .scratch-box {
       position: relative;
-      width: 100%;
-      height: 185px;
-      border-radius: 12px;
+      flex-shrink: 0;
+      width: min(100%, 48dvh);
+      aspect-ratio: 3 / 4;
+      margin: 0 auto;
+      border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(255, 42, 133, 0.45);
+      border: 2px solid var(--pink);
+      box-shadow: 0 0 28px rgba(255, 42, 133, 0.4);
       background: #0c0719;
-      margin-bottom: 10px;
       user-select: none;
-      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-
-    .scratch-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
+    .scratch-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .scratch-fallback {
-      width: 100%;
-      height: 100%;
+      position: absolute; inset: 0;
       display: none;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 14px;
+      padding: 18px;
       text-align: center;
-      background: radial-gradient(circle, rgba(255,42,133,0.22), #090612 75%);
+      background: radial-gradient(circle, rgba(255, 42, 133, 0.22), #090612 75%);
       color: var(--gold);
       font-size: 0.8rem;
     }
-
     .scratch-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
       cursor: crosshair;
+      touch-action: none;
+      transition: opacity 0.6s;
     }
+    .scratch-box.revealed .scratch-canvas { opacity: 0; pointer-events: none; }
+    .scratch-box.revealed { cursor: zoom-in; }
+    #decryptPhotoBtn { margin: 12px 0 0; }
 
-    /* Radar Panel */
-    .radar-panel {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(6, 3, 13, 0.85);
-      border: 1px solid rgba(0, 240, 255, 0.3);
-      border-radius: 12px;
-      padding: 12px;
-      margin: 14px 0;
-    }
+    .radar-panel { margin: 16px 0; }
+    .radar-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    canvas#radar { width: 96px; height: 96px; flex-shrink: 0; }
+    .radar-title { font-family: var(--display); font-size: 1.5rem; letter-spacing: 0.1em; }
+    .radar-timer { color: var(--gold); font-size: 0.68rem; font-weight: 700; line-height: 1.5; }
+    .radar-hints { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; line-height: 1.5; color: #d8faff; }
+    .radar-hints li { background: rgba(0, 240, 255, 0.08); border-left: 3px solid var(--cyan); border-radius: 8px; padding: 9px 12px; margin-top: 8px; animation: rise 0.4s ease; }
 
-    canvas#radar {
-      width: 74px;
-      height: 74px;
-      flex-shrink: 0;
-    }
-
-    .radar-info { flex: 1; font-size: 0.74rem; line-height: 1.45; }
-    .radar-timer { color: var(--gold); font-size: 0.68rem; margin-bottom: 4px; }
-    .radar-hints { margin: 0; padding-left: 16px; color: #d8faff; }
-    .radar-hints li { margin-bottom: 3px; }
-
+    #stashFoundBtn { min-height: 64px; font-size: 1.8rem; }
     .found-banner {
       display: none;
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: rgba(0, 255, 157, 0.12);
-      border: 1px solid var(--green);
-      color: #c8ffea;
-      font-size: 0.8rem;
+      margin-top: 18px;
+      padding: 18px 14px;
+      border-radius: 16px;
+      background: rgba(3, 40, 30, 0.9);
+      border: 2px solid var(--green);
+      color: #dcfff1;
+      font-family: var(--script);
+      font-size: 1.6rem;
+      line-height: 1.35;
       text-align: center;
+      text-wrap: balance;
+      box-shadow: 0 0 30px rgba(0, 255, 157, 0.4);
+      animation: stamp 0.6s cubic-bezier(.2, 1.4, .4, 1);
     }
+    .footer-note { margin: 18px 0 0; font-size: 0.64rem; letter-spacing: 0.08em; color: var(--muted); text-align: center; }
 
-    /* Full-Screen Overlays (Loading & Busted) */
+    /* ---------- Toast, overlays, effects ---------- */
+    .dispatch-toast {
+      display: none;
+      position: fixed;
+      z-index: 110;
+      top: calc(env(safe-area-inset-top) + 10px);
+      left: 14px; right: 14px;
+      max-width: 432px;
+      margin: 0 auto;
+      background: rgba(52, 6, 20, 0.97);
+      border: 1px solid var(--red);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.76rem;
+      color: #ffdbe3;
+      line-height: 1.45;
+      box-shadow: 0 12px 34px rgba(255, 59, 92, 0.4);
+      animation: drop 0.35s cubic-bezier(.2, 1.3, .4, 1);
+    }
+    .dispatch-toast strong { color: var(--gold); }
+    @keyframes drop { from { opacity: 0; transform: translateY(-120%); } }
+
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7, 4, 15, 0.96);
       z-index: 120;
       display: none;
       flex-direction: column;
@@ -545,110 +567,118 @@
       padding: 28px;
       text-align: center;
     }
-
     .overlay.show { display: flex; animation: fadeIn 0.2s ease; }
-
-    .loading-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 2.3rem;
-      letter-spacing: 0.12em;
-      background: var(--sunset);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 14px;
+    #loadingOverlay { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 48px); background: linear-gradient(180deg, #0b0621 0%, #2a0f52 40%, #0b0618 75%); }
+    .loading-art {
+      width: min(56vw, 220px);
+      aspect-ratio: 1;
+      margin: auto 0;
+      border-radius: 50%;
+      background: repeating-linear-gradient(180deg, transparent 0 18px, #1c0b3d 18px 23px), linear-gradient(180deg, #ffe66b, #ff2a85);
+      box-shadow: 0 0 70px rgba(255, 42, 133, 0.6);
+      animation: float 2.4s ease-in-out infinite alternate;
     }
+    @keyframes float { to { transform: translateY(-14px); } }
+    .loading-title { font-family: var(--display); font-size: 2.2rem; letter-spacing: 0.1em; line-height: 1.05; margin-bottom: 16px; text-wrap: balance; }
+    .loading-bar { width: 100%; max-width: 320px; height: 8px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+    .loading-fill { height: 100%; width: 0%; background: var(--sunset); box-shadow: 0 0 12px var(--pink); }
+    .loading-tip { max-width: 340px; min-height: 5em; font-size: 0.78rem; color: var(--muted); line-height: 1.6; text-wrap: balance; }
 
-    .loading-bar {
-      width: 100%;
-      max-width: 280px;
-      height: 6px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 22px;
+    .busted-overlay { background: rgba(10, 4, 14, 0.97); }
+    .busted-overlay.show::before {
+      content: "";
+      position: absolute; inset: 0;
+      animation: police 0.6s steps(1) infinite;
     }
-
-    .loading-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
+    @keyframes police {
+      0%   { background: radial-gradient(circle at 0 20%, rgba(255, 20, 60, 0.75), transparent 60%); }
+      50%  { background: radial-gradient(circle at 100% 20%, rgba(30, 90, 255, 0.75), transparent 60%); }
     }
+    .busted-overlay > * { position: relative; }
+    .busted-text { font-size: clamp(5rem, 28vw, 7.5rem); color: #fff; text-shadow: 0 0 10px var(--red), 0 0 40px var(--red); margin: 0 0 14px; animation: stamp 0.5s ease; }
 
-    .loading-tip {
-      max-width: 340px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.55;
+    #lightbox { background: rgba(4, 2, 10, 0.97); padding: 12px; cursor: zoom-out; }
+    #lightbox img { max-width: 100%; max-height: 90dvh; object-fit: contain; border-radius: 12px; }
+    #lightbox span { font-size: 0.72rem; color: var(--muted); margin-top: 10px; }
+
+    #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 115; }
+
+    @media (max-height: 700px) {
+      .hero { padding-bottom: 10px; }
+      .hero .script { font-size: 3.4rem; }
+      .hero .block { font-size: 2.6rem; }
+      h2 { font-size: 2.1rem; }
     }
-
-    .busted-overlay {
-      background: radial-gradient(circle, rgba(120, 10, 28, 0.85), rgba(8, 4, 10, 0.97));
-    }
-
-    .busted-text {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 4.5rem;
-      letter-spacing: 0.14em;
-      color: var(--red);
-      text-shadow: 0 0 28px rgba(255, 59, 92, 0.8);
-      margin: 0 0 8px;
-    }
-
-    .footer-note {
-      margin-top: 14px;
-      font-size: 0.7rem;
-      color: var(--muted);
-      text-align: center;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
     }
   </style>
 </head>
-<body>
-  <main class="terminal">
-    <div class="hud-row">
-      <div class="wanted-stars" id="wantedStars" aria-label="Wanted level">
-        <span class="star">&#9733;</span>
-        <span class="star">&#9733;</span>
-        <span class="star">&#9733;</span>
-        <span class="star">&#9733;</span>
-        <span class="star">&#9733;</span>
+<body data-screen="screen-login">
+  <div class="scene" aria-hidden="true">
+    <div class="stars"></div>
+    <div class="sun"></div>
+    <svg class="skyline" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax slice" fill="#12082a">
+      <path d="M0 120V92h22V74h18v30h14V60h8v-9h4v9h10v44h16V86h24v20h20V96h22v14h30V98h18v10h24V80h12V66h16v38h14V54h6V42h3v12h9v52h16V84h22v18h22V90h40v30Z"/>
+      <g transform="translate(30 120) scale(1.05 1.05)"><path d="M-2 0C-1-30 2-55 9-78l5 2C8-52 5-28 5 0Z"/><path d="M11-78C-4-92-22-88-30-72c13-8 26-9 39-3C-6-76-18-64-18-50c7-13 17-21 29-24C8-66 9-54 14-46c-1-12 0-21 3-27 9 4 17 13 19 25 5-15-2-27-16-30 12-4 24 0 32 9-4-17-21-25-37-13 4-13 16-19 28-18-12-10-27-6-32 9-4-13-14-20-27-18 12 4 20 14 27 31Z"/></g><g transform="translate(66 120) scale(-0.7 0.7)"><path d="M-2 0C-1-30 2-55 9-78l5 2C8-52 5-28 5 0Z"/><path d="M11-78C-4-92-22-88-30-72c13-8 26-9 39-3C-6-76-18-64-18-50c7-13 17-21 29-24C8-66 9-54 14-46c-1-12 0-21 3-27 9 4 17 13 19 25 5-15-2-27-16-30 12-4 24 0 32 9-4-17-21-25-37-13 4-13 16-19 28-18-12-10-27-6-32 9-4-13-14-20-27-18 12 4 20 14 27 31Z"/></g><g transform="translate(362 120) scale(-1.1 1.1)"><path d="M-2 0C-1-30 2-55 9-78l5 2C8-52 5-28 5 0Z"/><path d="M11-78C-4-92-22-88-30-72c13-8 26-9 39-3C-6-76-18-64-18-50c7-13 17-21 29-24C8-66 9-54 14-46c-1-12 0-21 3-27 9 4 17 13 19 25 5-15-2-27-16-30 12-4 24 0 32 9-4-17-21-25-37-13 4-13 16-19 28-18-12-10-27-6-32 9-4-13-14-20-27-18 12 4 20 14 27 31Z"/></g><g transform="translate(322 120) scale(0.65 0.65)"><path d="M-2 0C-1-30 2-55 9-78l5 2C8-52 5-28 5 0Z"/><path d="M11-78C-4-92-22-88-30-72c13-8 26-9 39-3C-6-76-18-64-18-50c7-13 17-21 29-24C8-66 9-54 14-46c-1-12 0-21 3-27 9 4 17 13 19 25 5-15-2-27-16-30 12-4 24 0 32 9-4-17-21-25-37-13 4-13 16-19 28-18-12-10-27-6-32 9-4-13-14-20-27-18 12 4 20 14 27 31Z"/></g>
+    </svg>
+    <div class="floor"></div>
+    <div class="shade"></div>
+  </div>
+
+  <main class="app">
+    <header class="hud">
+      <div class="hud-row">
+        <div class="wanted-stars" id="wantedStars" role="img" aria-label="Wanted level">
+          <span class="star">&#9733;</span>
+          <span class="star">&#9733;</span>
+          <span class="star">&#9733;</span>
+          <span class="star">&#9733;</span>
+          <span class="star">&#9733;</span>
+        </div>
+        <button class="radio-btn playing" id="radioBtn"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="radioLabel">VICE FM: ON</span></button>
       </div>
-      <button class="radio-btn" id="radioBtn">VICE FM: OFF</button>
-    </div>
-
-    <div class="top-bar">
-      <span><span class="status-dot"></span>LEONIDA NET // VC-06</span>
-      <span id="stageLabel">AUTH REQUIRED</span>
-    </div>
-
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-
-    <div class="dispatch-toast" id="dispatchToast"></div>
+      <div class="top-bar">
+        <span><span class="status-dot"></span>LEONIDA NET // VC-06</span>
+        <span id="stageLabel">AUTH REQUIRED</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
 
     <!-- SCREEN 1: LOGIN -->
     <section class="screen active" id="screen-login">
-      <h1>VICE CITY ACCESS</h1>
-      <p class="subtitle">Encrypted drop detected for <strong>CONOR</strong>. Authenticate with your Leonida Access Card to unlock the stash.</p>
+      <div class="hero">
+        <h1><span class="script">Vice City</span><span class="block">ACCESS</span></h1>
+      </div>
+      <div class="panel" id="loginPanel">
+        <p class="subtitle">Encrypted drop detected for <strong>CONOR</strong>. Authenticate with your Leonida Access Card to unlock the stash.</p>
 
-      <label for="accessId">Access ID</label>
-      <input type="text" id="accessId" autocomplete="off" autocapitalize="characters" />
+        <label for="accessId">Access ID</label>
+        <input type="text" id="accessId" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="From your card" />
 
-      <label for="passcode">Passcode</label>
-      <input type="password" id="passcode" autocomplete="off" placeholder="Enter passcode" />
+        <label for="passcode">Passcode</label>
+        <div class="pw-wrap">
+          <input type="password" id="passcode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Enter passcode" />
+          <button class="pw-toggle" id="pwToggle" type="button" aria-pressed="false">SHOW</button>
+        </div>
 
-      <button id="loginBtn">JACK IN</button>
-      <button class="btn-ghost" id="loginHintBtn">NEED A HINT?</button>
-      <div class="hint-text" id="loginHintText"></div>
-      <div class="error-msg" id="loginError"></div>
+        <button id="loginBtn">JACK IN</button>
+        <div class="error-msg" id="loginError" role="alert"></div>
+        <button class="btn-ghost" id="loginHintBtn">NEED A HINT?</button>
+        <div class="hint-text" id="loginHintText"></div>
+      </div>
     </section>
 
     <!-- SCREEN 2: HARDWARE DIAGNOSTIC BOOT -->
     <section class="screen" id="screen-boot">
       <h2>SYSTEM DIAGNOSTIC</h2>
       <p class="subtitle">Scanning local hardware for GTA VI compatibility...</p>
-      <div class="boot-log" id="bootLog"></div>
+      <div class="terminal-window">
+        <div class="terminal-bar" aria-hidden="true"><i></i><i></i><i></i>LEONIDA-SH</div>
+        <div class="boot-log" id="bootLog"></div>
+      </div>
       <button id="bootContinueBtn" style="display:none;">BEGIN EMERGENCY DROP</button>
     </section>
 
@@ -665,7 +695,7 @@
 
       <div class="match-row">
         <span>SIGNAL LOCK</span>
-        <span id="matchPct" style="color: var(--cyan); font-weight: 700;">0%</span>
+        <span id="matchPct">0%</span>
       </div>
       <div class="match-bar">
         <div class="match-fill" id="matchFill"></div>
@@ -681,7 +711,7 @@
         <input type="range" id="phaseSlider" min="0" max="6.28" step="0.05" value="0.4" />
       </div>
 
-      <p class="subtitle" style="text-align:center; margin: 4px 0 0;" id="lockStatus">
+      <p class="subtitle" id="lockStatus">
         Hold 92%+ alignment to lock coordinates...
       </p>
     </section>
@@ -691,7 +721,7 @@
       <h2>SECURITY KEYPAD</h2>
       <p class="subtitle">Watch the Vice City vault sequence, then tap the pads back in the same order.</p>
       <span class="q-counter" id="keypadRound">ROUND 1 OF 3</span>
-      <div id="keypadStatus" class="subtitle" style="color: var(--gold); margin-bottom: 6px;">GET READY...</div>
+      <p id="keypadStatus" class="subtitle" aria-live="polite">GET READY...</p>
 
       <div class="keypad-grid">
         <button class="pad-btn" data-pad="0">VICE</button>
@@ -708,13 +738,15 @@
       <p class="subtitle">Final security check before releasing stash coordinates.</p>
       <span class="q-counter" id="qCounter">CHECK 1 OF 3</span>
 
-      <p id="qPrompt" style="font-size: 0.92rem; line-height: 1.5; margin: 0 0 14px;"></p>
+      <div class="panel" id="qPanel">
+      <p id="qPrompt"></p>
 
-      <input type="text" id="qInput" autocomplete="off" placeholder="Type your answer..." />
+      <input type="text" id="qInput" autocomplete="off" enterkeyhint="done" placeholder="Type your answer..." />
       <button id="qSubmitBtn">VERIFY</button>
       <button class="btn-ghost" id="qHintBtn">SHOW HINT</button>
       <div class="hint-text" id="qHintText"></div>
-      <div class="error-msg" id="qError"></div>
+      <div class="error-msg" id="qError" role="alert"></div>
+      </div>
     </section>
 
     <!-- SCREEN 6: MISSION PASSED / STASH REVEAL -->
@@ -724,7 +756,7 @@
         <div class="respect">NEXT-GEN UPGRADE UNLOCKED</div>
       </div>
 
-      <div class="stash-card">
+      <div class="stash-card panel">
         <div class="stash-label">STASH COORDINATES CONFIRMED</div>
         <div class="stash-location" id="revealLocation"></div>
         <p class="stash-clue" id="revealClue"></p>
@@ -739,28 +771,39 @@
         </div>
         <canvas class="scratch-canvas" id="scratchCanvas"></canvas>
       </div>
-      <button class="btn-ghost" id="decryptPhotoBtn" style="margin-top:0; margin-bottom:6px;">DECRYPT IMAGE INSTANTLY</button>
+      <button class="btn-ghost" id="decryptPhotoBtn">DECRYPT IMAGE INSTANTLY</button>
 
       <!-- Live GPS Radar + Timed Hints -->
-      <div class="radar-panel">
-        <canvas id="radar" width="148" height="148"></canvas>
-        <div class="radar-info">
-          <div class="radar-timer" id="radarTimer">NEXT RADAR PING IN 15s</div>
-          <ul class="radar-hints" id="radarHints"></ul>
+      <div class="radar-panel panel">
+        <div class="radar-head">
+          <canvas id="radar" width="288" height="288"></canvas>
+          <div>
+            <div class="radar-title">GPS RADAR</div>
+            <div class="radar-timer" id="radarTimer">NEXT RADAR PING IN 15s</div>
+          </div>
         </div>
+        <ul class="radar-hints" id="radarHints" aria-live="polite"></ul>
       </div>
 
       <button id="stashFoundBtn">STASH FOUND</button>
       <div class="found-banner" id="foundBanner">
-        HEIST COMPLETE! Merry Christmas, Conor — enjoy the PS5 and Vice City!
+        HEIST COMPLETE! Merry Christmas, Conor - enjoy the PS5 and Vice City!
       </div>
 
       <p class="footer-note" id="revealFooter"></p>
     </section>
   </main>
 
+  <div class="dispatch-toast" id="dispatchToast" role="status"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="overlay" id="lightbox">
+    <img alt="Stash photo, full size" id="lightboxImg" />
+    <span>TAP TO CLOSE</span>
+  </div>
+
   <!-- GTA LOADING OVERLAY -->
   <div class="overlay" id="loadingOverlay">
+    <div class="loading-art" aria-hidden="true"></div>
     <div class="loading-title" id="loadingTitle">LOADING LEONIDA</div>
     <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
     <div class="loading-tip" id="loadingTip"></div>
@@ -769,7 +812,7 @@
   <!-- BUSTED OVERLAY -->
   <div class="overlay busted-overlay" id="bustedOverlay">
     <h1 class="busted-text">BUSTED</h1>
-    <p class="subtitle" style="color:#ffd1dc; max-width:300px;">
+    <p class="subtitle" style="color:#fff; max-width:300px;">
       VCPD traced your signal. Clearing wanted level so you can try again...
     </p>
   </div>
@@ -796,7 +839,7 @@
         {
           prompt: "Question 1: Which fictional US state is Vice City located in?",
           answers: ["leonida", "state of leonida"],
-          hint: "Starts with an L — Check the back of the box."
+          hint: "Starts with an L - Check the back of the box."
         },
         {
           prompt: "Question 2: How many Red Bows are on the tree?",
@@ -804,7 +847,7 @@
           hint: "64^0.5."
         },
         {
-          prompt: "Question 3: What is Ellies favourite ice-cream flavour?",
+          prompt: "Question 3: What is Ellie's favourite ice-cream flavour?",
           answers: ["pistachio", "salted caramel", "chocolate", "vanilla",],
           hint: "Ask her."
         }
@@ -818,9 +861,9 @@
         photoUrl: "stash.jpg",
         // Unlocks one by one every 15 seconds on the radar screen
         radarHints: [
-          "Ping 1: Stay indoors — it's somewhere in the house.",
+          "Ping 1: Stay indoors - it's somewhere in the house.",
           "Ping 2: It's closer than you think.",
-          "Ping 3: It's the present with Ellies name on it!."
+          "Ping 3: It's the present with Ellie's name on it!"
         ],
         footer: "ONLY IN LEONIDA // MERRY CHRISTMAS 2026"
       },
@@ -839,7 +882,7 @@
         "TIP: Playing a PS5 disc on a PS4 voids the warranty and upsets the disc drive.",
         "TIP: If your PS4 sounds like a 747 taking off, it's time for a hardware upgrade.",
         "TIP: Tap VICE FM in the top-right corner for authentic 80s heist vibes.",
-        "TIP: Always check behind the box manual — Leonida smugglers hide access cards there."
+        "TIP: Always check behind the box manual - Leonida smugglers hide access cards there."
       ]
     };
     // =========================================================
@@ -893,16 +936,18 @@
     const arpNotes  = [440, 523.25, 659.25, 523.25, 349.23, 440, 523.25, 440, 523.25, 659.25, 783.99, 659.25, 392, 493.88, 587.33, 493.88];
 
     const radioBtn = document.getElementById("radioBtn");
-    radioBtn.addEventListener("click", () => {
-      if (radioInterval) {
-        clearInterval(radioInterval);
-        radioInterval = null;
-        radioBtn.textContent = "VICE FM: OFF";
-        radioBtn.classList.remove("playing");
-        return;
-      }
+    const radioLabel = document.getElementById("radioLabel");
+    function stopRadio() {
+      clearInterval(radioInterval);
+      radioInterval = null;
+      radioLabel.textContent = "VICE FM: OFF";
+      radioBtn.classList.remove("playing");
+    }
+
+    function startRadio() {
+      if (radioInterval) return;
       const ctx = getAudio();
-      radioBtn.textContent = "VICE FM: ON";
+      radioLabel.textContent = "VICE FM: ON";
       radioBtn.classList.add("playing");
       radioInterval = setInterval(() => {
         const idx = radioStep % bassNotes.length;
@@ -928,6 +973,24 @@
         }
         radioStep++;
       }, 215);
+    }
+
+    // The radio is on by default, but browsers only allow sound after the
+    // visitor interacts, so the first tap or key press starts it.
+    const autoStartEvents = ["click", "keydown"];
+    function autoStartRadio() {
+      autoStartEvents.forEach(type => document.removeEventListener(type, autoStartRadio, true));
+      startRadio();
+    }
+    autoStartEvents.forEach(type => document.addEventListener(type, autoStartRadio, true));
+
+    let radioWasWaiting = false;
+    // Runs before autoStartRadio, so a first tap on the radio button starts it instead of toggling it off
+    window.addEventListener("click", () => { radioWasWaiting = !radioInterval && radioBtn.classList.contains("playing"); }, true);
+    radioBtn.addEventListener("click", () => {
+      if (radioWasWaiting) return;
+      if (radioInterval) stopRadio();
+      else startRadio();
     });
 
     // ---------- WANTED LEVEL & BUSTED ----------
@@ -973,14 +1036,29 @@
     // ---------- SCREEN TRANSITIONS + GTA LOADING ----------
     let tipCursor = 0;
 
+    function shake(el) {
+      el.classList.remove("shake");
+      void el.offsetWidth;
+      el.classList.add("shake");
+      el.addEventListener("animationend", () => el.classList.remove("shake"), { once: true });
+    }
+
     function showScreen(id, label, progressPct) {
+      document.body.dataset.screen = id;
+      if (document.activeElement) document.activeElement.blur();
+      window.scrollTo(0, 0);
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       document.getElementById("stageLabel").textContent = label;
       document.getElementById("progressFill").style.width = progressPct + "%";
     }
 
+    let transitioning = false;
+
     function transitionWithLoading(title, durationMs, onDone) {
+      if (transitioning) return;
+      transitioning = true;
+      if (document.activeElement) document.activeElement.blur();
       const overlay = document.getElementById("loadingOverlay");
       const fill = document.getElementById("loadingFill");
       document.getElementById("loadingTitle").textContent = title;
@@ -1001,6 +1079,7 @@
 
       setTimeout(() => {
         overlay.classList.remove("show");
+        transitioning = false;
         onDone();
       }, durationMs + 120);
     }
@@ -1010,6 +1089,19 @@
     document.getElementById("loginHintBtn").addEventListener("click", () => {
       const el = document.getElementById("loginHintText");
       el.style.display = el.style.display === "block" ? "none" : "block";
+      if (el.style.display === "block") el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+
+    document.getElementById("pwToggle").addEventListener("click", e => {
+      const input = document.getElementById("passcode");
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      e.currentTarget.textContent = show ? "HIDE" : "SHOW";
+      e.currentTarget.setAttribute("aria-pressed", show);
+    });
+
+    document.getElementById("accessId").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("passcode").focus();
     });
 
     function attemptLogin() {
@@ -1021,11 +1113,13 @@
         err.textContent = "";
         playSuccessChord();
         haptic(40);
+        if (CONFIG.reveal.photoUrl) new Image().src = CONFIG.reveal.photoUrl; // preload
         showScreen("screen-boot", "DIAGNOSTIC", 22);
         runBootDiagnostic();
       } else {
-        err.textContent = "ACCESS DENIED — CHECK ID & PASSCODE";
+        err.textContent = "ACCESS DENIED - CHECK ID & PASSCODE";
         addWantedStar();
+        shake(document.getElementById("loginPanel"));
       }
     }
 
@@ -1089,6 +1183,7 @@
       const matchPctEl = document.getElementById("matchPct");
       const matchFill = document.getElementById("matchFill");
       const lockStatus = document.getElementById("lockStatus");
+      const scopeWrap = document.querySelector(".scope-wrap");
 
       let lastTime = performance.now();
       let scroll = 0;
@@ -1159,10 +1254,11 @@
         }
 
         if (match >= 92) {
-          matchFill.style.background = "#ffb800";
+          matchFill.style.background = "#ffc21a";
+          scopeWrap.classList.add("locking");
           lockHoldMs += dt;
           lockStatus.textContent = "LOCKING SIGNAL... HOLD STEADY!";
-          lockStatus.style.color = "#ffb800";
+          lockStatus.style.color = "#ffc21a";
           if (lockHoldMs >= 850) {
             scopeRunning = false;
             playSuccessChord();
@@ -1175,9 +1271,10 @@
           }
         } else {
           matchFill.style.background = "#00f0ff";
+          scopeWrap.classList.remove("locking");
           lockHoldMs = Math.max(0, lockHoldMs - dt * 1.5);
           lockStatus.textContent = "Hold 92%+ alignment to lock coordinates...";
-          lockStatus.style.color = "#9b90b8";
+          lockStatus.style.color = "";
         }
 
         requestAnimationFrame(frame);
@@ -1209,7 +1306,7 @@
       });
       setTimeout(() => {
         keypadLocked = false;
-        document.getElementById("keypadStatus").textContent = "YOUR TURN — REPEAT IT!";
+        document.getElementById("keypadStatus").textContent = "YOUR TURN - REPEAT IT!";
       }, 500 + keypadSeq.length * 520);
     }
 
@@ -1259,9 +1356,9 @@
           }
         } else {
           keypadLocked = true;
-          document.getElementById("keypadStatus").textContent = "WRONG PAD — REPLAYING...";
+          document.getElementById("keypadStatus").textContent = "WRONG PAD - REPLAYING...";
           addWantedStar();
-          setTimeout(playKeypadSequence, 1100);
+          setTimeout(playKeypadSequence, wantedLevel >= 5 ? 2600 : 1100);
         }
       });
     });
@@ -1279,7 +1376,7 @@
       const hintEl = document.getElementById("qHintText");
       hintEl.textContent = q.hint;
       hintEl.style.display = "none";
-      document.getElementById("qInput").focus();
+      document.getElementById("qInput").focus({ preventScroll: true });
     }
 
     document.getElementById("qHintBtn").addEventListener("click", () => {
@@ -1288,6 +1385,7 @@
     });
 
     function submitAnswer() {
+      if (transitioning) return;
       const input = document.getElementById("qInput").value.trim().toLowerCase();
       const accepted = CONFIG.questions[qIndex].answers.map(a => a.toLowerCase());
       const err = document.getElementById("qError");
@@ -1301,13 +1399,15 @@
           playSuccessChord();
           haptic([100, 60, 100, 60, 220]);
           transitionWithLoading("DECRYPTING STASH LOCATION", 2300, () => {
-            initRevealScreen();
             showScreen("screen-reveal", "STASH UNLOCKED", 100);
+            initRevealScreen(); // after showScreen so the scratch layer can be measured
+            burstConfetti();
           });
         }
       } else {
-        err.textContent = "INCORRECT — TRY AGAIN OR USE A HINT";
+        err.textContent = "INCORRECT - TRY AGAIN OR USE A HINT";
         addWantedStar();
+        shake(document.getElementById("qPanel"));
       }
     }
 
@@ -1349,70 +1449,154 @@
       const box = document.getElementById("scratchBox");
       const canvas = document.getElementById("scratchCanvas");
       const ctx = canvas.getContext("2d");
+      const COLS = 12, ROWS = 16, BRUSH = 30, AUTO_REVEAL = 0.55;
+      const strokes = [];          // stored as 0-1 fractions so a resize can replay them
+      const cleared = new Set();
+      let last = null;
 
-      canvas.width = box.clientWidth || 380;
-      canvas.height = box.clientHeight || 185;
-
-      // Fill encrypted cover layer
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#1c0f38");
-      grad.addColorStop(1, "#0b0618");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Pixel grid pattern
-      ctx.strokeStyle = "rgba(0, 240, 255, 0.16)";
-      for (let x = 0; x < canvas.width; x += 18) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += 18) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
-
-      ctx.fillStyle = "#ff2a85";
-      ctx.font = "bold 18px 'Bebas Neue', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("ENCRYPTED STASH PHOTO", canvas.width / 2, canvas.height / 2 - 6);
-      ctx.fillStyle = "#00f0ff";
-      ctx.font = "12px 'JetBrains Mono', monospace";
-      ctx.fillText("RUB TO DECRYPT", canvas.width / 2, canvas.height / 2 + 16);
-
-      let scratching = false;
-
-      function scratchAt(clientX, clientY) {
-        const rect = canvas.getBoundingClientRect();
-        const x = (clientX - rect.left) * (canvas.width / rect.width);
-        const y = (clientY - rect.top) * (canvas.height / rect.height);
+      function erase(a, b) {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
         ctx.globalCompositeOperation = "destination-out";
+        ctx.lineCap = "round";
+        ctx.lineWidth = BRUSH * 2;
         ctx.beginPath();
-        ctx.arc(x, y, 24, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(a.x * w, a.y * h);
+        ctx.lineTo(b.x * w + 0.01, b.y * h);
+        ctx.stroke();
+      }
+
+      function paintCover() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "#3a1368");
+        grad.addColorStop(0.55, "#1c0f38");
+        grad.addColorStop(1, "#0b0618");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.16)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 22) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 22) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ff2a85";
+        ctx.font = "30px 'Bebas Neue', sans-serif";
+        ctx.fillText("ENCRYPTED STASH PHOTO", w / 2, h / 2 - 8);
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = "700 13px 'JetBrains Mono', monospace";
+        ctx.fillText("RUB TO DECRYPT", w / 2, h / 2 + 22);
+
+        strokes.forEach(([a, b]) => erase(a, b));
+      }
+
+      function reveal() {
+        if (box.classList.contains("revealed")) return;
+        box.classList.add("revealed");
+        document.getElementById("decryptPhotoBtn").textContent = "TAP PHOTO TO ZOOM";
+        playTone(820, 0.16, "triangle", 0.07);
+        haptic([40, 30, 60]);
+      }
+
+      function scratchAt(e) {
+        const rect = canvas.getBoundingClientRect();
+        const p = { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height };
+        const seg = [last || p, p];
+        strokes.push(seg);
+        erase(...seg);
+        last = p;
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            const dx = ((c + 0.5) / COLS - p.x) * rect.width;
+            const dy = ((r + 0.5) / ROWS - p.y) * rect.height;
+            if (dx * dx + dy * dy <= BRUSH * BRUSH) cleared.add(c + ":" + r);
+          }
+        }
+        if (cleared.size / (COLS * ROWS) >= AUTO_REVEAL) reveal();
       }
 
       canvas.addEventListener("pointerdown", e => {
-        scratching = true;
-        scratchAt(e.clientX, e.clientY);
+        canvas.setPointerCapture(e.pointerId);
+        last = null;
+        scratchAt(e);
       });
       canvas.addEventListener("pointermove", e => {
-        if (!scratching) return;
-        scratchAt(e.clientX, e.clientY);
+        if (canvas.hasPointerCapture(e.pointerId)) scratchAt(e);
       });
-      window.addEventListener("pointerup", () => { scratching = false; });
 
       document.getElementById("decryptPhotoBtn").addEventListener("click", () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        playTone(820, 0.16, "triangle", 0.07);
+        if (box.classList.contains("revealed")) openLightbox();
+        else reveal();
       });
+      box.addEventListener("click", e => {
+        if (e.target !== canvas && box.classList.contains("revealed")) openLightbox();
+      });
+
+      new ResizeObserver(paintCover).observe(box);
+      paintCover();
+      document.fonts.ready.then(paintCover);
+    }
+
+    function openLightbox() {
+      const img = document.getElementById("stashImg");
+      if (!img.naturalWidth) return;
+      document.getElementById("lightboxImg").src = img.src;
+      document.getElementById("lightbox").classList.add("show");
+    }
+    document.getElementById("lightbox").addEventListener("click", e => e.currentTarget.classList.remove("show"));
+
+    // ---------- CONFETTI ----------
+    let confettiBits = [];
+    function burstConfetti() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      const running = confettiBits.length > 0;
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      const colors = ["#ff2a85", "#00f0ff", "#ffc21a", "#00ff9d", "#ffffff"];
+      for (let i = 0; i < 140; i++) {
+        confettiBits.push({
+          x: Math.random() * canvas.width,
+          y: -Math.random() * canvas.height * 0.6,
+          vx: (Math.random() - 0.5) * 2,
+          vy: 2.5 + Math.random() * 3.5,
+          size: 5 + Math.random() * 6,
+          spin: Math.random() * 6,
+          color: colors[i % colors.length]
+        });
+      }
+      if (running) return;
+      (function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiBits.forEach(b => {
+          b.x += b.vx; b.y += b.vy; b.spin += 0.14;
+          ctx.fillStyle = b.color;
+          ctx.fillRect(b.x, b.y, b.size, b.size * Math.abs(Math.sin(b.spin)) + 1);
+        });
+        confettiBits = confettiBits.filter(b => b.y < canvas.height + 20);
+        if (confettiBits.length) requestAnimationFrame(tick);
+      })();
     }
 
     function startRadar() {
       const canvas = document.getElementById("radar");
       const ctx = canvas.getContext("2d");
       let angle = 0;
+      const w = 148, h = 148;
+      ctx.scale(canvas.width / w, canvas.height / h);
 
       function drawRadar() {
-        const w = canvas.width;
-        const h = canvas.height;
         const r = w / 2 - 4;
         ctx.clearRect(0, 0, w, h);
 
@@ -1480,7 +1664,10 @@
     }
 
     document.getElementById("stashFoundBtn").addEventListener("click", () => {
-      document.getElementById("foundBanner").style.display = "block";
+      const banner = document.getElementById("foundBanner");
+      banner.style.display = "block";
+      banner.scrollIntoView({ block: "center", behavior: "smooth" });
+      burstConfetti();
       playSuccessChord();
       haptic([80, 50, 80, 50, 200]);
     });
