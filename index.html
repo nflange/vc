@@ -909,7 +909,7 @@
       }
     }
 
-    // ---------- WEB AUDIO SYNTH & VICE FM ----------
+    // ---------- WEB AUDIO SOUND EFFECTS & VICE FM ----------
     let audioCtx;
     function getAudio() {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -944,50 +944,29 @@
       });
     }
 
-    // Looping 80s Synthwave Radio (Vice FM)
-    let radioInterval = null;
-    let radioStep = 0;
-    const bassNotes = [110, 110, 110, 110, 87.31, 87.31, 87.31, 87.31, 130.81, 130.81, 130.81, 130.81, 98, 98, 98, 98];
-    const arpNotes  = [440, 523.25, 659.25, 523.25, 349.23, 440, 523.25, 440, 523.25, 659.25, 783.99, 659.25, 392, 493.88, 587.33, 493.88];
+    // Vice FM: loops theme.mp3
+    const radio = new Audio("theme.mp3");
+    radio.loop = true;
+    radio.preload = "auto";
+    radio.volume = 0.6; // leaves room for the sound effects (iOS ignores this)
 
     const radioBtn = document.getElementById("radioBtn");
     const radioLabel = document.getElementById("radioLabel");
+
+    function showRadioState(on) {
+      radioLabel.textContent = on ? "VICE FM: ON" : "VICE FM: OFF";
+      radioBtn.classList.toggle("playing", on);
+    }
+
     function stopRadio() {
-      clearInterval(radioInterval);
-      radioInterval = null;
-      radioLabel.textContent = "VICE FM: OFF";
-      radioBtn.classList.remove("playing");
+      radio.pause();
+      showRadioState(false);
     }
 
     function startRadio() {
-      if (radioInterval) return;
-      const ctx = getAudio();
-      radioLabel.textContent = "VICE FM: ON";
-      radioBtn.classList.add("playing");
-      radioInterval = setInterval(() => {
-        const idx = radioStep % bassNotes.length;
-        // Filtered sawtooth bass
-        const osc = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(bassNotes[idx], ctx.currentTime);
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(420, ctx.currentTime);
-        gain.gain.setValueAtTime(0.055, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.19);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.2);
-
-        // Soft neon arpeggio on alternating steps
-        if (radioStep % 2 === 0) {
-          playTone(arpNotes[idx], 0.16, "triangle", 0.028);
-        }
-        radioStep++;
-      }, 215);
+      getAudio(); // unlocks the sound effects while we still have the tap
+      showRadioState(true);
+      radio.play().catch(() => showRadioState(false));
     }
 
     // The radio is on by default, but browsers only allow sound after the
@@ -1001,11 +980,11 @@
 
     let radioWasWaiting = false;
     // Runs before autoStartRadio, so a first tap on the radio button starts it instead of toggling it off
-    window.addEventListener("click", () => { radioWasWaiting = !radioInterval && radioBtn.classList.contains("playing"); }, true);
+    window.addEventListener("click", () => { radioWasWaiting = radio.paused && radioBtn.classList.contains("playing"); }, true);
     radioBtn.addEventListener("click", () => {
       if (radioWasWaiting) return;
-      if (radioInterval) stopRadio();
-      else startRadio();
+      if (radio.paused) startRadio();
+      else stopRadio();
     });
 
     // ---------- TITLE SCREEN ----------
