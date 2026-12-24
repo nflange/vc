@@ -678,10 +678,10 @@
       </div>
     </section>
 
-    <!-- SCREEN 2: HARDWARE DIAGNOSTIC BOOT -->
+    <!-- SCREEN 2: IDENTITY SCAN BOOT -->
     <section class="screen" id="screen-boot">
-      <h2>SYSTEM DIAGNOSTIC</h2>
-      <p class="subtitle">Scanning local hardware for GTA VI compatibility...</p>
+      <h2>IDENTITY SCAN</h2>
+      <p class="subtitle">Running a background check on the card holder...</p>
       <div class="terminal-window">
         <div class="terminal-bar" aria-hidden="true"><i></i><i></i><i></i>LEONIDA-SH</div>
         <div class="boot-log" id="bootLog"></div>
@@ -693,7 +693,7 @@
     <section class="screen" id="screen-signal">
       <h2>SIGNAL INTERCEPT</h2>
       <div class="alert-box">
-        <strong>VICE BROADCAST:</strong> Align the cyan wave with the pink signal to trace the hardware drop.
+        <strong>VICE BROADCAST:</strong> Align the cyan wave with the pink signal to trace the drop.
       </div>
 
       <div class="scope-wrap">
@@ -760,7 +760,7 @@
     <section class="screen" id="screen-reveal">
       <div class="mission-banner">
         <h1>MISSION PASSED</h1>
-        <div class="respect">NEXT-GEN UPGRADE UNLOCKED</div>
+        <div class="respect">RESPECT +</div>
       </div>
 
       <div class="stash-card panel">
@@ -774,7 +774,7 @@
         <img class="scratch-img" id="stashImg" alt="Hiding spot preview" />
         <div class="scratch-fallback" id="scratchFallback">
           <strong>ENCRYPTED VISUAL DECRYPTED</strong><br />
-          <span style="color:#dcd4ef; margin-top:6px;">Follow the radar clues below to locate your PS5!</span>
+          <span style="color:#dcd4ef; margin-top:6px;">Follow the radar clues below to locate the stash!</span>
         </div>
         <canvas class="scratch-canvas" id="scratchCanvas"></canvas>
       </div>
@@ -794,7 +794,7 @@
 
       <button id="stashFoundBtn">STASH FOUND</button>
       <div class="found-banner" id="foundBanner">
-        HEIST COMPLETE! Merry Christmas, Conor - enjoy the PS5 and Vice City!
+        HEIST COMPLETE! Merry Christmas, Conor - enjoy Vice City!
       </div>
 
       <p class="footer-note" id="revealFooter"></p>
@@ -868,10 +868,10 @@
         }
       ],
 
-      // Stage 5: Final PS5 reveal, optional photo, and progressive radar hints
+      // Stage 5: Final stash reveal, optional photo, and progressive radar hints
       reveal: {
         location: "CHECK THE STASH SPOT",
-        clue: "Rub the encrypted image below or follow the radar pings to find your PS5.",
+        clue: "Rub the encrypted image below or follow the radar pings to find your stash.",
         // Put a photo named "stash.jpg" in your repo root, or leave "" to use the built-in fallback
         photoUrl: "stash.jpg",
         // Unlocks one by one every 15 seconds on the radar screen
@@ -885,17 +885,17 @@
 
       // Funny VCPD dispatch lines triggered on wrong answers
       dispatchLines: [
-        "VCPD DISPATCH: Suspect attempting to boot GTA VI on a 2013 console.",
-        "VCPD DISPATCH: PS4 jet-engine fan noise reported in the vicinity.",
+        "VCPD DISPATCH: Suspect seen fumbling the vault controls.",
+        "VCPD DISPATCH: Loud swearing reported in the vicinity.",
         "VCPD DISPATCH: Unauthorized heist attempt on Christmas morning.",
-        "VCPD DISPATCH: Suspect spotted pretending to be happy with the wrong console game.",
+        "VCPD DISPATCH: Suspect spotted shaking presents under the tree.",
         "VCPD DISPATCH: 5-star alert! Deploying Vice City SWAT."
       ],
 
       // Rotating GTA loading screen tips
       loadingTips: [
-        "TIP: Playing a PS5 disc on a PS4 voids the warranty and upsets the disc drive.",
-        "TIP: If your PS4 sounds like a 747 taking off, it's time for a hardware upgrade.",
+        "TIP: Shaking the presents raises your wanted level.",
+        "TIP: Smugglers never say what is in the box. Neither do we.",
         "TIP: Tap VICE FM in the top-right corner for authentic 80s heist vibes.",
         "TIP: Always check behind the box manual - Leonida smugglers hide access cards there."
       ]
@@ -1087,7 +1087,7 @@
       if (!saved) return;
       const step = list => Math.min(Math.max(saved.step | 0, 0), list.length - 1);
       const stages = {
-        "screen-boot":   ["DIAGNOSTIC", 22, () => runBootDiagnostic()],
+        "screen-boot":   ["ID SCAN", 22, () => runBootDiagnostic()],
         "screen-signal": ["STAGE 1 // SIGNAL", 42, () => startScope()],
         "screen-keypad": ["STAGE 2 // KEYPAD", 62, () => loadKeypadRound(step(CONFIG.keypadRounds))],
         "screen-quiz":   ["STAGE 3 // VAULT", 80, () => loadQuestion(step(CONFIG.questions))],
@@ -1183,7 +1183,7 @@
         playSuccessChord();
         haptic(40);
         if (CONFIG.reveal.photoUrl) new Image().src = CONFIG.reveal.photoUrl; // preload
-        showScreen("screen-boot", "DIAGNOSTIC", 22);
+        showScreen("screen-boot", "ID SCAN", 22);
         runBootDiagnostic();
       } else {
         err.textContent = "ACCESS DENIED - CHECK ID & PASSCODE";
@@ -1197,7 +1197,7 @@
       if (e.key === "Enter") attemptLogin();
     });
 
-    // ---------- SCREEN 2: HARDWARE DIAGNOSTIC BOOT ----------
+    // ---------- SCREEN 2: IDENTITY SCAN BOOT ----------
     function runBootDiagnostic() {
       const log = document.getElementById("bootLog");
       const btn = document.getElementById("bootContinueBtn");
@@ -1207,11 +1207,11 @@
       const lines = [
         { text: "> CONNECTING TO LEONIDA MAINFRAME...", cls: "" },
         { text: "> ACCESS CARD VERIFIED: " + CONFIG.accessId, cls: "boot-ok" },
-        { text: "> SCANNING LOCAL PLAYSTATION HARDWARE...", cls: "" },
-        { text: "> DETECTED: PLAYSTATION 4 (LEGACY)", cls: "boot-warn" },
-        { text: "> COOLING FAN ACOUSTICS: 98 dB (JET ENGINE)", cls: "boot-warn" },
-        { text: "> GTA VI COMPATIBILITY: FAILED", cls: "boot-warn" },
-        { text: "> INITIATING EMERGENCY NEXT-GEN DROP...", cls: "boot-ok" }
+        { text: "> SCANNING CRIMINAL RECORD...", cls: "" },
+        { text: "> DETECTED: PRIOR PRESENT SHAKING", cls: "boot-warn" },
+        { text: "> NAUGHTY LIST STATUS: UNDER REVIEW", cls: "boot-warn" },
+        { text: "> HEIST EXPERIENCE: QUESTIONABLE", cls: "boot-warn" },
+        { text: "> INITIATING EMERGENCY CHRISTMAS DROP...", cls: "boot-ok" }
       ];
 
       lines.forEach((line, idx) => {
